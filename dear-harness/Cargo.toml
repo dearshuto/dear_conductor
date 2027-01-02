@@ -6,4 +6,6 @@ edition = "2024"
 [dependencies]
 dear-conductor = { path = "../dear-conductor/" }
 clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 uuid.workspace = true

@@ -33,7 +33,7 @@ impl CopilotPlanner {
 impl Planner for CopilotPlanner {
     fn run(self, _spec: &str) -> PlannerResult {
         let mut child = std::process::Command::new("copilot")
-            // .args([])
+            .args(["--version"])
             .stdout(std::process::Stdio::inherit())
             .stderr(std::process::Stdio::inherit())
             .spawn()
