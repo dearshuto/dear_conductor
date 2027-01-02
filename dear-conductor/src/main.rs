@@ -8,7 +8,7 @@ use std::{io::Write, str::FromStr};
 
 use clap::Parser;
 
-use crate::{planner::EchoPlanner, worker::EchoWorker, workspace::Workspace};
+use crate::workspace::Workspace;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -57,11 +57,11 @@ fn main() {
         }
         Subcommand::Plan(args) => {
             let id = uuid::Uuid::from_str(&args.id).unwrap();
-            workspace.plan(&id, EchoPlanner::new());
+            workspace.plan(&id);
         }
         Subcommand::Work(args) => {
             let id = uuid::Uuid::from_str(&args.id).unwrap();
-            workspace.work(&id, args.index, EchoWorker::new());
+            workspace.work(&id, args.index);
         }
     }
 }

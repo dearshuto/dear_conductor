@@ -24,6 +24,12 @@ pub trait Planner {
 
 pub struct CopilotPlanner {}
 
+impl CopilotPlanner {
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+
 impl Planner for CopilotPlanner {
     fn run(self, _spec: &str) -> PlannerResult {
         let mut child = std::process::Command::new("copilot")

@@ -1,12 +1,15 @@
 use std::path::{Path, PathBuf};
 
+use crate::config::BackendType;
+use crate::planner::{CopilotPlanner, EchoPlanner};
 use crate::task::TaskStorage;
-use crate::worker::Worker;
+use crate::worker::{EchoWorker, Worker};
 use crate::{config::Config, planner::Planner};
 
 pub struct Workspace {
     repository_root: PathBuf,
     workspace_root: PathBuf,
+    config: Config,
 }
 
 impl Workspace {
@@ -16,9 +19,22 @@ impl Workspace {
         let mut workspace_root = repository_root.clone();
         workspace_root.push(".dearc");
 
+        let config_path = {
+            let mut path = workspace_root.clone();
+            path.push("config.toml");
+            path
+        };
+        let config = if config_path.exists() {
+            let config_str = std::fs::read_to_string(&config_path).unwrap();
+            toml::from_str::<Config>(&config_str).unwrap()
+        } else {
+            Config::default()
+        };
+
         Self {
             repository_root,
             workspace_root,
+            config,
         }
     }
 
@@ -91,7 +107,14 @@ impl Workspace {
         id
     }
 
-    pub fn plan<T: Planner>(&self, id: &uuid::Uuid, planner: T) {
+    pub fn plan(&self, id: &uuid::Uuid) {
+        match self.config.backend_type {
+            BackendType::Echo => self.plan_impl(id, EchoPlanner::new()),
+            BackendType::Copilot => self.plan_impl(id, CopilotPlanner::new()),
+        }
+    }
+
+    fn plan_impl<T: Planner>(&self, id: &uuid::Uuid, planner: T) {
         let spec_path = {
             let mut buffer = self.workspace_root.clone();
             buffer.push(id.to_string());
@@ -112,7 +135,14 @@ impl Workspace {
         std::fs::write(&task_path, &str).unwrap();
     }
 
-    pub fn work<T: Worker>(&self, id: &uuid::Uuid, index: usize, worker: T) {
+    pub fn work(&self, id: &uuid::Uuid, index: usize) {
+        match self.config.backend_type {
+            BackendType::Echo => self.work_impl(id, index, EchoWorker::new()),
+            BackendType::Copilot => {}
+        }
+    }
+
+    fn work_impl<T: Worker>(&self, id: &uuid::Uuid, index: usize, mut worker: T) {
         let task_path = {
             let mut path = self.workspace_root.clone();
             path.push(id.to_string());
@@ -130,6 +160,7 @@ impl Workspace {
             return;
         };
 
-        println!("{}", task.title());
+        println!("{}", task_storage.summary());
+        worker.work(&task);
     }
 }

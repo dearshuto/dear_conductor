@@ -4,5 +4,4 @@ mod task;
 mod worker;
 mod workspace;
 
-pub use worker::EchoWorker;
 pub use workspace::Workspace;
